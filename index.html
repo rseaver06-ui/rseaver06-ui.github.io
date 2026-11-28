@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Workshop</title>
+<meta name="description" content="A late-90s homepage for games and tools built for the fun of it. Some are done, some are under construction, and a few are up in the attic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -94,7 +95,7 @@ tfoot td{font-weight:700;background:#ffffe1}
 .btn:first-child{outline:1px solid #000;outline-offset:-5px}
 .btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px 0 var(--lo)}
 .btn:focus-visible{outline:2px dotted #000;outline-offset:-6px}
-.nolink{margin:0;font-size:13px;font-style:italic;color:#333}
+.nolink{margin:0;padding:6px 8px;font:13px/1.4 var(--ui);color:#222;background:#e8e8e8;border:2px inset var(--silver)}
 .status{display:flex;gap:3px;margin-top:3px;font-size:12px}
 .status span{flex:1;padding:1px 5px;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 footer{margin-top:40px;text-align:center;font:14px/1.6 var(--ui);color:#ccc}
@@ -133,54 +134,99 @@ const SHELVES=[
 const COLORS={red:'#c0392b',orange:'#d35400',yellow:'#b7950b',green:'#1e8449',teal:'#138d75',blue:'#1f4fbf',purple:'#7d3cb5',pink:'#c2185b'};
 const EXT={game:'exe',tool:'exe',app:'htm',plugin:'dll',experiment:'bat',art:'bmp'};
 const BASIS={reported:'reported by the tool',tracked:'session times',commits:'from commits',estimate:'rough estimate'};
+const COUNT_UP_STEPS=15; // owner-chosen: start 15 tenths below the stored total, then stop
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?u:'#';
-const hrsTick=(h,d)=>{
+const hrs=h=>{
   if(h==null) return '—';
-  if(h<1) return `${Math.round(h*60)}.${d} min`;
-  return `${(Math.round(h*10)/10).toFixed(1)}${d} hrs`;
+  if(h<1) return `${Math.round(h*60)} min`;
+  return `${(Math.round(h*10)/10).toFixed(1)} hrs`;
 };
-const tokTick=(t,d)=>{
+const tok=t=>{
   if(t==null) return '—';
   const n=Number(t);
-  if(n<1000) return `${Math.round(n)}.${d}`;
-  return Math.round(n/1000).toLocaleString('en-US')+`.${d}K`;
+  if(n<1000) return String(Math.round(n));
+  return Math.round(n/1000).toLocaleString('en-US')+'K';
 };
-const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-function paintTick(el,d){
-  const kind=el.dataset.kind,to=+el.dataset.to||0;
-  if(kind==='odo'){
-    const frac=el.querySelector('.frac');
-    if(frac) frac.textContent=String(d);
-    return;
-  }
-  const text=kind==='h'?hrsTick(to,d):tokTick(to,d);
+const tokTenths=t=>{
+  const n=Number(t)||0;
+  if(n<1000) return Math.round(n)*10;
+  return Math.round(n/1000)*10;
+};
+const formatTokTenths=(tenths,raw)=>{
+  const n=Number(raw)||0;
+  const int=Math.floor(tenths/10);
+  const frac=tenths%10;
+  if(n<1000) return `${int}.${frac}`;
+  return `${int.toLocaleString('en-US')}.${frac}K`;
+};
+const hourBoxes=(tenths,width)=>{
+  const int=Math.floor(tenths/10);
+  const frac=tenths%10;
+  const digits=String(int).padStart(width,'0');
+  return `${digits.split('').map(d=>`<b>${d}</b>`).join('')}<span class="dec" aria-hidden="true">.</span><b class="frac">${frac}</b>`;
+};
+const paintHours=(el,tenths,width)=>{
+  const int=Math.floor(tenths/10);
+  const frac=tenths%10;
+  const digits=String(int).padStart(width,'0');
+  [...el.querySelectorAll('b:not(.frac)')].forEach((b,i)=>{ b.textContent=digits[i]||'0'; });
+  const f=el.querySelector('.frac');
+  if(f) f.textContent=String(frac);
+};
+const paintTok=(el,tenths,raw)=>{
+  const text=formatTokTenths(tenths,raw);
   const box=el.querySelector('b');
   (box||el).textContent=text;
-}
+};
+const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 function bootTicker(){
-  const nodes=()=>[...document.querySelectorAll('.tick')];
-  const reset=()=>nodes().forEach(el=>paintTick(el,0));
-  reset();
-  if(motion.matches) return;
-  let hd=0,kd=0,hours,tokens;
-  const stop=()=>{ clearInterval(hours); clearInterval(tokens); reset(); };
-  hours=setInterval(()=>{
-    if(motion.matches){ stop(); return; }
-    hd=(hd+1)%10;
-    nodes().forEach(el=>{ if(el.dataset.kind!=='k') paintTick(el,hd); });
-  },1500);
-  tokens=setInterval(()=>{
-    if(motion.matches){ stop(); return; }
-    kd=(kd+1)%10;
-    nodes().forEach(el=>{ if(el.dataset.kind==='k') paintTick(el,kd); });
-  },400);
+  const hourEl=document.getElementById('hours-odo');
+  const tokEl=document.getElementById('tokens-odo');
+  if(!hourEl&&!tokEl) return;
+  const hourWidth=+(hourEl&&hourEl.dataset.width)||4;
+  const hourTo=hourEl?(+hourEl.dataset.to||0)*10:0;
+  const tokRaw=tokEl?(+tokEl.dataset.to||0):0;
+  const tokTo=tokEl?tokTenths(tokRaw):0;
+  const finish=()=>{
+    if(hourEl) paintHours(hourEl,hourTo,hourWidth);
+    if(tokEl) paintTok(tokEl,tokTo,tokRaw);
+  };
+  if(motion.matches){ finish(); return; }
+  let hourCur=Math.max(0,hourTo-COUNT_UP_STEPS);
+  let tokCur=Math.max(0,tokTo-COUNT_UP_STEPS);
+  if(hourEl) paintHours(hourEl,hourCur,hourWidth);
+  if(tokEl) paintTok(tokEl,tokCur,tokRaw);
+  let hoursTimer,tokensTimer;
+  const stop=()=>{
+    clearInterval(hoursTimer);
+    clearInterval(tokensTimer);
+    finish();
+  };
+  if(typeof motion.addEventListener==='function'){
+    motion.addEventListener('change',()=>{ if(motion.matches) stop(); });
+  }
+  if(hourEl&&hourCur<hourTo){
+    hoursTimer=setInterval(()=>{
+      if(motion.matches){ stop(); return; }
+      hourCur+=1;
+      paintHours(hourEl,hourCur,hourWidth);
+      if(hourCur>=hourTo) clearInterval(hoursTimer);
+    },1500);
+  }
+  if(tokEl&&tokCur<tokTo){
+    tokensTimer=setInterval(()=>{
+      if(motion.matches){ stop(); return; }
+      tokCur+=1;
+      paintTok(tokEl,tokCur,tokRaw);
+      if(tokCur>=tokTo) clearInterval(tokensTimer);
+    },400);
+  }
 }
 function stat(kind,v){
   if(v==null) return '<td class="n">—</td>';
-  const shown=kind==='h'?hrsTick(v,0):tokTick(v,0);
-  const label=kind==='h'?(v<1?`${Math.round(v*60)} min`:`${Math.round(v*10)/10} hrs`):tokTick(v,0).replace(/\.0(?=K|$)/,'');
-  return `<td class="n tick" data-kind="${kind}" data-to="${v}" aria-label="${esc(label)}">${esc(shown)}</td>`;
+  const shown=kind==='h'?hrs(v):tok(v);
+  return `<td class="n" aria-label="${esc(shown)}">${esc(shown)}</td>`;
 }
 const fmtMonth=m=>{const [y,mo]=String(m||'').split('-');const d=new Date(+y,+mo-1,1);return isNaN(d)?esc(m):d.toLocaleString('en-US',{month:'short',year:'numeric'})};
 const sum=(rows,k)=>rows.some(r=>r[k]!=null)?rows.reduce((a,r)=>a+(Number(r[k])||0),0):null;
@@ -224,7 +270,7 @@ function win(p){
     :`<div class="ph" aria-hidden="true"><div>${initials}<small>no screenshot yet</small></div></div>`;
   const rows=ef.map(e=>`<tr><td>${esc(e.tool)}<span class="basis">${esc(BASIS[e.basis]||e.basis)}</span></td><td>${esc(e.did)}</td>${stat('h',e.hours)}${stat('k',e.tokens)}</tr>`).join('');
   const foot=ef.length>1?`<tfoot><tr><td colspan="2">Total</td>${stat('h',sum(ef,'hours'))}${stat('k',sum(ef,'tokens'))}</tr></tfoot>`:'';
-  const links=(p.links||[]).map(l=>`<a class="btn" href="${esc(safeUrl(l.url))}">${esc(l.label)}</a>`).join('');
+  const links=(p.links||[]).filter(l=>l&&l.url).map(l=>`<a class="btn" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('');
   const isNew=p.status!=='archived'&&p.updated===thisMonth;
   const min=readMin().has(p.id);
   const foldId='fold-'+p.id;
@@ -240,7 +286,7 @@ function win(p){
       <fieldset><legend>Who built it</legend><table><thead><tr><th>AI tool</th><th>Did</th><th class="n">Time</th><th class="n">Tokens</th></tr></thead><tbody>${rows}</tbody>${foot}</table></fieldset>
       <p class="meta"><b>Built in:</b> ${(p.stack||[]).map(esc).join(', ')}</p>
       ${p.note?`<p class="sticky">${esc(p.note)}</p>`:''}
-      ${links?`<div class="btns">${links}</div>`:'<p class="nolink">No public link yet.</p>'}
+      ${links?`<div class="btns">${links}</div>`:'<p class="nolink">No public demo yet.</p>'}
     </div>
     <div class="status"><span>${esc(p.kind)}</span><span>${fmtMonth(p.started)}${p.updated&&p.updated!==p.started?' – '+fmtMonth(p.updated):''}</span></div>
     </div></div>
@@ -252,9 +298,14 @@ function render(list){
   const H=sum(all,'hours')||0,T=sum(all,'tokens')||0;
   const tools=[...new Set(all.map(e=>e.tool))];
   const hourTarget=Math.max(0,Math.round(H));
-  const hourBoxes=String(hourTarget).padStart(4,'0').split('').map(d=>`<b>${d}</b>`).join('');
+  const hourToTenths=hourTarget*10;
+  const tokToTenths=tokTenths(T);
+  const reduced=motion.matches;
+  const hourStart=reduced?hourToTenths:Math.max(0,hourToTenths-COUNT_UP_STEPS);
+  const tokStart=reduced?tokToTenths:Math.max(0,tokToTenths-COUNT_UP_STEPS);
+  const hourWidth=Math.max(4,String(hourTarget).length);
   document.getElementById('counters').innerHTML=
-    `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br><span class="odo tick" data-kind="odo" data-to="${hourTarget}" aria-label="${hourTarget} hours">${hourBoxes}<span class="dec" aria-hidden="true">.</span><b class="frac">0</b></span></div><div class="ctr">Tokens burned<br><span class="odo tick" data-kind="k" data-to="${T}" aria-label="${esc(tokTick(T,0).replace(/\.0K$/,'K'))}"><b>${esc(tokTick(T,0))}</b></span></div>`;
+    `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br><span class="odo" id="hours-odo" data-to="${hourTarget}" data-width="${hourWidth}" aria-label="${hourTarget} hours">${hourBoxes(hourStart,hourWidth)}</span></div><div class="ctr">Tokens burned<br><span class="odo" id="tokens-odo" data-to="${T}" aria-label="${esc(tok(T))}"><b>${esc(formatTokTenths(tokStart,T))}</b></span></div>`;
   document.getElementById('tools-line').textContent=`AI coding partners so far: ${tools.join(' · ')}`;
   document.getElementById('shelves').innerHTML=SHELVES.map(s=>{
     const items=list.filter(p=>p.status===s.key).sort(byUpd);
@@ -265,9 +316,15 @@ function render(list){
   bootTicker();
 }
 
-fetch('projects.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+fetch('projects.json',{cache:'no-cache'}).then(r=>{
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+})
   .then(d=>render(Array.isArray(d)?d:[]))
-  .catch(()=>{document.getElementById('shelves').innerHTML='<p class="err">Couldn\'t load projects.json. If you opened this file straight from your computer, run a local server instead (for example: python3 -m http.server).</p>'});
+  .catch(err=>{
+    const detail=esc(err&&err.message?err.message:'unknown error');
+    document.getElementById('shelves').innerHTML=`<p class="err">The project shelves did not load (${detail}). If you opened this page as a file, start a local server in this folder, for example <code>python3 -m http.server</code>, then visit http://localhost:8000. If you are already on the site, refresh the page or try again in a moment.</p>`;
+  });
 }
 </script>
 </body>

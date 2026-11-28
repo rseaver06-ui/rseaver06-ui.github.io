@@ -57,6 +57,13 @@
         "hours": 0.7,
         "tokens": 6300000,
         "basis": "tracked"
+      },
+      {
+        "tool": "Grok",
+        "did": "code",
+        "hours": 0.2,
+        "tokens": null,
+        "basis": "tracked"
       }
     ],
     "color": "teal",
