@@ -1,0 +1,81 @@
+// Validates projects.json against the rules in AGENTS.md.
+// Usage: node tools/check.mjs   (exit code 1 if anything is wrong)
+import { readFileSync, existsSync, statSync } from 'node:fs';
+
+const STATUS = ['deployed', 'in-progress', 'archived'];
+const KIND = ['game', 'tool', 'app', 'plugin', 'experiment', 'art'];
+const COLOR = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
+const BASIS = ['commits', 'tracked', 'estimate'];
+const LABELS = ['Play', 'Code', 'Install', 'Watch', 'Read'];
+const FIELDS = ['id', 'title', 'status', 'kind', 'tagline', 'about', 'use_case', 'ai_tools', 'stack',
+  'hours', 'hours_basis', 'color', 'image', 'links', 'started', 'updated', 'note'];
+
+const errors = [];
+const err = (p, msg) => errors.push(`${p?.id || '(no id)'}: ${msg}`);
+
+let list;
+try { list = JSON.parse(readFileSync('projects.json', 'utf8')); }
+catch (e) { console.error('projects.json is not valid JSON: ' + e.message); process.exit(1); }
+if (!Array.isArray(list)) { console.error('projects.json must be an array'); process.exit(1); }
+
+const str = (p, k, max, required = true) => {
+  const v = p[k];
+  if (v == null) { if (required) err(p, `${k} is required`); return; }
+  if (typeof v !== 'string' || !v.trim()) return err(p, `${k} must be a non-empty string`);
+  if (v.length > max) err(p, `${k} is ${v.length} chars (max ${max})`);
+};
+const month = /^\d{4}-(0[1-9]|1[0-2])$/;
+const ids = new Set();
+
+for (const p of list) {
+  for (const k of Object.keys(p)) if (!FIELDS.includes(k)) err(p, `unknown field "${k}"`);
+  for (const k of FIELDS) if (!(k in p)) err(p, `missing field "${k}" (use null if empty)`);
+
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id || '')) err(p, 'id must be kebab-case (lowercase, digits, hyphens)');
+  if (ids.has(p.id)) err(p, 'duplicate id'); ids.add(p.id);
+
+  str(p, 'title', 40);
+  str(p, 'tagline', 80);
+  str(p, 'about', 240);
+  str(p, 'use_case', 120);
+  str(p, 'note', 100, false);
+
+  if (!STATUS.includes(p.status)) err(p, `status must be one of ${STATUS.join(', ')}`);
+  if (!KIND.includes(p.kind)) err(p, `kind must be one of ${KIND.join(', ')}`);
+  if (!COLOR.includes(p.color)) err(p, `color must be one of ${COLOR.join(', ')}`);
+
+  for (const k of ['ai_tools', 'stack']) {
+    const a = p[k];
+    if (!Array.isArray(a) || a.length < 1 || a.length > 4) err(p, `${k} must be a list of 1–4 items`);
+    else a.forEach(t => { if (typeof t !== 'string' || !t.trim() || t.length > 30) err(p, `${k} item "${t}" must be 1–30 chars`); });
+  }
+
+  if (p.hours !== null && (typeof p.hours !== 'number' || p.hours < 0 || p.hours > 2000)) err(p, 'hours must be a number (0–2000) or null');
+  if (p.hours !== null && !BASIS.includes(p.hours_basis)) err(p, `hours_basis must be one of ${BASIS.join(', ')} when hours is set`);
+  if (p.hours === null && p.hours_basis !== null) err(p, 'hours_basis must be null when hours is null');
+
+  if (!month.test(p.started || '')) err(p, 'started must be YYYY-MM');
+  if (!month.test(p.updated || '')) err(p, 'updated must be YYYY-MM');
+  if (month.test(p.started || '') && month.test(p.updated || '') && p.updated < p.started) err(p, 'updated is before started');
+
+  if (p.image !== null) {
+    const want = new RegExp(`^img/${p.id}\\.(jpg|png|webp)$`);
+    if (!want.test(p.image || '')) err(p, `image must be null or img/${p.id}.jpg (or .png/.webp)`);
+    else if (!existsSync(p.image)) err(p, `image file ${p.image} not found`);
+    else if (statSync(p.image).size > 250 * 1024) err(p, `image is over 250 KB`);
+  }
+
+  if (!Array.isArray(p.links) || p.links.length > 3) err(p, 'links must be a list of 0–3 items');
+  else p.links.forEach(l => {
+    if (!LABELS.includes(l?.label)) err(p, `link label must be one of ${LABELS.join(', ')}`);
+    if (!/^https:\/\/\S+$/.test(l?.url || '')) err(p, `link url must start with https://`);
+  });
+
+  // Privacy: no contact details anywhere in an entry.
+  const blob = JSON.stringify(p);
+  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(blob)) err(p, 'contains an email address (not allowed)');
+  if (/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/.test(blob)) err(p, 'contains what looks like a phone number (not allowed)');
+}
+
+if (errors.length) { console.error(`✗ ${errors.length} problem(s):\n  ` + errors.join('\n  ')); process.exit(1); }
+console.log(`✓ projects.json OK (${list.length} projects)`);
