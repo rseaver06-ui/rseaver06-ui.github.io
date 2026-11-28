@@ -5,10 +5,12 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 const STATUS = ['deployed', 'in-progress', 'archived'];
 const KIND = ['game', 'tool', 'app', 'plugin', 'experiment', 'art'];
 const COLOR = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
-const BASIS = ['commits', 'tracked', 'estimate'];
+const BASIS = ['reported', 'tracked', 'commits', 'estimate'];
+const DID = ['code', 'art', 'design', 'writing', 'testing', 'research'];
 const LABELS = ['Play', 'Code', 'Install', 'Watch', 'Read'];
-const FIELDS = ['id', 'title', 'status', 'kind', 'tagline', 'about', 'use_case', 'ai_tools', 'stack',
-  'hours', 'hours_basis', 'color', 'image', 'links', 'started', 'updated', 'note'];
+const FIELDS = ['id', 'title', 'status', 'kind', 'tagline', 'about', 'use_case', 'stack',
+  'effort', 'color', 'image', 'links', 'started', 'updated', 'note'];
+const EFFORT_FIELDS = ['tool', 'did', 'hours', 'tokens', 'basis'];
 
 const errors = [];
 const err = (p, msg) => errors.push(`${p?.id || '(no id)'}: ${msg}`);
@@ -44,15 +46,28 @@ for (const p of list) {
   if (!KIND.includes(p.kind)) err(p, `kind must be one of ${KIND.join(', ')}`);
   if (!COLOR.includes(p.color)) err(p, `color must be one of ${COLOR.join(', ')}`);
 
-  for (const k of ['ai_tools', 'stack']) {
-    const a = p[k];
-    if (!Array.isArray(a) || a.length < 1 || a.length > 4) err(p, `${k} must be a list of 1–4 items`);
-    else a.forEach(t => { if (typeof t !== 'string' || !t.trim() || t.length > 30) err(p, `${k} item "${t}" must be 1–30 chars`); });
-  }
+  const a = p.stack;
+  if (!Array.isArray(a) || a.length < 1 || a.length > 4) err(p, 'stack must be a list of 1–4 items');
+  else a.forEach(t => { if (typeof t !== 'string' || !t.trim() || t.length > 30) err(p, `stack item "${t}" must be 1–30 chars`); });
 
-  if (p.hours !== null && (typeof p.hours !== 'number' || p.hours < 0 || p.hours > 2000)) err(p, 'hours must be a number (0–2000) or null');
-  if (p.hours !== null && !BASIS.includes(p.hours_basis)) err(p, `hours_basis must be one of ${BASIS.join(', ')} when hours is set`);
-  if (p.hours === null && p.hours_basis !== null) err(p, 'hours_basis must be null when hours is null');
+  if (!Array.isArray(p.effort) || p.effort.length < 1 || p.effort.length > 6) err(p, 'effort must be a list of 1–6 rows');
+  else {
+    const seen = new Set();
+    p.effort.forEach(e => {
+      for (const k of Object.keys(e || {})) if (!EFFORT_FIELDS.includes(k)) err(p, `effort row has unknown field "${k}"`);
+      for (const k of EFFORT_FIELDS) if (!(k in (e || {}))) err(p, `effort row missing "${k}" (use null if unknown)`);
+      if (typeof e?.tool !== 'string' || !e.tool.trim() || e.tool.length > 30) err(p, 'effort.tool must be 1–30 chars');
+      if (/^untagged$/i.test(e?.tool || '')) err(p, 'effort.tool "untagged": ask the owner which tool did that work');
+      if (!DID.includes(e?.did)) err(p, `effort.did must be one of ${DID.join(', ')}`);
+      if (e?.hours !== null && (typeof e?.hours !== 'number' || e.hours < 0 || e.hours > 2000)) err(p, 'effort.hours must be 0–2000 or null');
+      if (e?.tokens !== null && (!Number.isInteger(e?.tokens) || e.tokens < 0)) err(p, 'effort.tokens must be a whole number or null');
+      if (e?.hours === null && e?.tokens === null) err(p, `effort row for ${e?.tool} needs hours or tokens`);
+      if (!BASIS.includes(e?.basis)) err(p, `effort.basis must be one of ${BASIS.join(', ')}`);
+      const key = `${e?.tool}|${e?.did}`;
+      if (seen.has(key)) err(p, `two effort rows for ${e?.tool} (${e?.did}): add to the existing row instead`);
+      seen.add(key);
+    });
+  }
 
   if (!month.test(p.started || '')) err(p, 'started must be YYYY-MM');
   if (!month.test(p.updated || '')) err(p, 'updated must be YYYY-MM');
