@@ -159,13 +159,22 @@ function paintTick(el,d){
   (box||el).textContent=text;
 }
 function bootTicker(){
-  document.querySelectorAll('.tick').forEach(el=>paintTick(el,0));
+  const nodes=()=>[...document.querySelectorAll('.tick')];
+  const reset=()=>nodes().forEach(el=>paintTick(el,0));
+  reset();
   if(motion.matches) return;
-  let d=0,timer=setInterval(()=>{
-    if(motion.matches){ clearInterval(timer); document.querySelectorAll('.tick').forEach(el=>paintTick(el,0)); return; }
-    d=(d+1)%10;
-    document.querySelectorAll('.tick').forEach(el=>paintTick(el,d));
+  let hd=0,kd=0,hours,tokens;
+  const stop=()=>{ clearInterval(hours); clearInterval(tokens); reset(); };
+  hours=setInterval(()=>{
+    if(motion.matches){ stop(); return; }
+    hd=(hd+1)%10;
+    nodes().forEach(el=>{ if(el.dataset.kind!=='k') paintTick(el,hd); });
   },1500);
+  tokens=setInterval(()=>{
+    if(motion.matches){ stop(); return; }
+    kd=(kd+1)%10;
+    nodes().forEach(el=>{ if(el.dataset.kind==='k') paintTick(el,kd); });
+  },400);
 }
 function stat(kind,v){
   if(v==null) return '<td class="n">—</td>';
