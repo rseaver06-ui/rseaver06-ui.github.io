@@ -6,141 +6,180 @@
 <title>The Workshop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a hobbyist's garage workshop; playful, hand-labeled, proud of the mess
-   IDEA: a pegboard wall where every project hangs like a tool, sorted under masking-tape labels
-   PICTURE: the pegboard itself, with hanging project tags that carry real screenshots
-   COLOUR and TYPE: pegboard tan by day / dark walnut at night; marker on tape for labels, Rubik body, Space Mono for specs
-   LAYOUT: tape title, stat strip, then three shelves (Deployed, In Progress, Archived) of hanging tags; one column on phones */
-:root{color-scheme:light dark;
-  --board:light-dark(#c8a271,#2b221b);--hole:light-dark(#9c7a4f,#17110d);
-  --tag:light-dark(#fffaf0,#f4ecdc);--ink:#1d1a16;--soft:#5b5246;
-  --tape:light-dark(#efe2b8,#e3d5a6);--tapeink:#2a2218;
-  --live:#1f9d55;--wip:#e07a1f;--arch:#7d7468;
-  --page-ink:light-dark(#1d1a16,#f1e8d8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: a 1998 personal homepage, proudly homemade: starfield, WordArt, hit counters, Win98 windows
+   IDEA: each project is a Windows 98 program window sitting on a GeoCities-style page
+   PICTURE: the project windows themselves, with real screenshots in sunken frames
+   COLOUR and TYPE: navy starfield, Win98 silver (#c0c0c0) and title-bar blue, hot yellow accents; Times for body, Tahoma for UI, Comic for notes, VT323 for counters
+   LAYOUT: WordArt title, marquee, odometer counters, then three shelves of windows; one column on phones */
+:root{color-scheme:dark;--silver:#c0c0c0;--hi:#ffffff;--lo:#808080;--dk:#000000;--navy:#000080;--tb2:#1084d0;
+  --yellow:#ffff00;--lime:#00ff00;--ui:Tahoma,Verdana,"Segoe UI",Arial,sans-serif;--comic:"Comic Sans MS","Comic Neue",cursive}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--page-ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;
-  background-color:var(--board);
-  background-image:radial-gradient(circle at 12px 12px,var(--hole) 3.2px,transparent 3.6px);
-  background-size:24px 24px}
-a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,14px) 48px}
-.tape{display:inline-block;background:var(--tape);color:var(--tapeink);font-family:'Permanent Marker',cursive;
-  padding:6px 22px 4px;box-shadow:0 2px 0 rgba(0,0,0,.18);position:relative;
-  clip-path:polygon(1% 4%,99% 0,100% 92%,2% 100%)}
-h1.tape{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0;font-weight:400;transform:rotate(-1.5deg)}
-.sub{margin:18px 0 0;font-size:18px;max-width:36em;font-weight:500;background:var(--tag);color:var(--ink);padding:10px 14px;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.2);display:inline-block}
-.stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0;list-style:none}
-.stats li{background:var(--tag);color:var(--ink);padding:6px 12px;border-radius:4px;font-family:'Space Mono',monospace;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.stats b{font-size:17px}
-section{margin-top:52px}
-.shelf-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
-h2.tape{font-size:28px;line-height:1.05;margin:0;font-weight:400;transform:rotate(-.8deg)}
-.shelf-h p{margin:0;font-weight:500;background:var(--tag);color:var(--ink);padding:3px 10px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
-.empty{margin-top:18px;font-style:italic}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:34px 28px;margin-top:26px;align-items:start}
-.card{position:relative;background:var(--tag);color:var(--ink);border-radius:10px;padding:30px 18px 18px;
-  box-shadow:0 10px 0 -4px rgba(0,0,0,.18),0 14px 28px rgba(0,0,0,.22);transform:rotate(var(--r,0deg));transition:transform .25s ease}
-.card:hover{transform:rotate(0deg) translateY(-3px)}
-.card::before{content:"";position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--board);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}
-.card::after{content:"";position:absolute;top:-14px;left:50%;width:4px;height:28px;margin-left:-2px;background:#8a8f96;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
-.archived .card{filter:saturate(.45)}
-.shot{aspect-ratio:16/10;border-radius:6px;overflow:hidden;border:3px solid var(--c);background:var(--c);position:relative}
+body{margin:0;color:#fff;font:17px/1.45 "Times New Roman",Times,serif;overflow-x:clip;background-color:#000018;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#bbb,transparent),
+    radial-gradient(1.5px 1.5px at 150px 60px,#fff,transparent),radial-gradient(1px 1px at 200px 170px,#ccf,transparent),
+    radial-gradient(1px 1px at 60px 190px,#fff,transparent),radial-gradient(1.5px 1.5px at 240px 230px,#ffd,transparent),
+    radial-gradient(1px 1px at 120px 250px,#aaa,transparent);
+  background-size:260px 260px}
+.page{max-width:1180px;margin:0 auto;padding:22px max(3vw,10px) 40px}
+.wordart{margin:6px 0 0;text-align:center;font:900 clamp(40px,8vw,76px)/1 Impact,"Arial Black",Haettenschweiler,sans-serif;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fff200 0%,#ff8a00 45%,#ff2d55 70%,#b000ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(3px 3px 0 #000) drop-shadow(2px 2px 0 #4b0082);transform:perspective(500px) rotateX(12deg)}
+.welcome{text-align:center;margin:10px auto 0;max-width:40em;font:700 19px/1.4 var(--comic);color:var(--yellow)}
+.welcome em{color:var(--lime);font-style:normal}
+.marquee{margin:16px auto 0;max-width:900px;overflow:hidden;white-space:nowrap;background:var(--navy);border:2px inset var(--silver);font:700 16px/1.9 var(--ui);color:var(--yellow)}
+.marquee span{display:inline-block;padding-left:100%;animation:scroll 22s linear infinite}
+@keyframes scroll{to{transform:translateX(-100%)}}
+.counters{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 22px;margin:18px 0 6px}
+.ctr{text-align:center;font:13px/1.2 var(--ui);color:#ddd}
+.odo{display:inline-flex;gap:2px;margin-top:4px;padding:3px;background:#222;border:2px inset var(--silver)}
+.odo b{display:inline-block;min-width:.9em;padding:0 2px;background:#000;color:var(--lime);font:400 26px/1.1 VT323,monospace;text-align:center}
+.tools-line{text-align:center;font:14px/1.5 var(--ui);color:#ccc;margin:6px 0 0}
+hr.rainbow{border:0;height:6px;margin:28px 0;background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet)}
+nav.ring{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:700 16px var(--ui);margin-top:8px}
+nav.ring a{color:#7fdbff;padding:8px 2px}
+section{margin-top:34px}
+.shelf-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}
+.shelf-h h2{margin:0;font:900 30px/1.05 "Arial Black",Impact,sans-serif;color:var(--yellow);text-shadow:3px 3px 0 #c00}
+.shelf-h p{margin:0;font:700 16px var(--comic);color:#fff}
+.construction{display:inline-block;padding:4px 14px;font:900 14px/1.4 "Arial Black",sans-serif;color:#000;letter-spacing:.06em;border:2px solid #000;
+  background:repeating-linear-gradient(-45deg,#ffd400 0 14px,#111 14px 28px)}
+.construction span{background:#ffd400;padding:0 6px}
+.new{display:inline-block;margin-left:6px;padding:0 4px;font:900 11px/1.5 Arial,sans-serif;color:#fff;background:red;vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{visibility:hidden}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;align-items:start}
+.empty{font:700 16px var(--comic)}
+.win{background:var(--silver);color:#000;padding:3px;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--lo),inset 1px 1px 0 #dfdfdf,6px 6px 0 rgba(0,0,0,.6);font:14px/1.4 var(--ui)}
+.tb{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 5px;background:linear-gradient(90deg,var(--navy),var(--tb2));color:#fff;font-weight:700}
+.archived .tb{background:linear-gradient(90deg,#808080,#b5b5b5);color:#eee}
+.tb .ico{width:16px;height:16px;flex:none;display:grid;place-items:center;background:var(--c);border:1px solid #fff;font:900 10px/1 Arial,sans-serif;color:#fff}
+.tb .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbb{display:flex;gap:2px;flex:none}
+.tbb i{width:18px;height:16px;display:grid;place-items:center;background:var(--silver);color:#000;font:700 11px/1 Arial,sans-serif;font-style:normal;border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi)}
+.wb{padding:10px}
+.sunken{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px 0 var(--dk)}
+.shot{aspect-ratio:16/10;position:relative;background:var(--c);overflow:hidden}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
-.ph{width:100%;height:100%;display:grid;place-items:center;font:700 54px/1 'Space Mono',monospace;color:#fff;
-  background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 10px,transparent 10px 20px),var(--c)}
-.badge{position:absolute;top:8px;left:8px;font:700 12px/1 'Space Mono',monospace;padding:5px 8px;border-radius:3px;color:#fff;letter-spacing:.02em}
-.b-deployed{background:var(--live)}.b-in-progress{background:var(--wip)}.b-archived{background:var(--arch)}
-.card h3{font-size:24px;line-height:1.1;margin:14px 0 4px;text-wrap:balance}
-.tagline{margin:0 0 10px;font-weight:500;color:var(--c2)}
-.about{margin:0 0 12px;color:var(--soft)}
-dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
-dt{font-family:'Space Mono',monospace;font-weight:700;color:var(--soft);white-space:nowrap}
-dd{margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:13px/1.3 'Space Mono',monospace;padding:2px 7px;border-radius:3px;background:rgba(0,0,0,.07)}
-.chip.ai{background:var(--c);color:#fff}
-.note{margin:0 0 12px;font-family:'Permanent Marker',cursive;font-size:15px;color:#9a3412;transform:rotate(-.6deg)}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
-.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;font-weight:700;text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
-.links a:first-child{background:var(--c);border-color:var(--c);color:#fff}
-.links a:hover,.links a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
-.nolink{font-size:14px;color:var(--soft);font-style:italic;margin:0}
-footer{margin-top:64px;font-size:15px;font-weight:500}
-footer .tape{font-family:Rubik,sans-serif;font-size:15px;padding:8px 16px}
-.err{background:var(--tag);color:var(--ink);padding:16px;border-radius:8px;margin-top:30px}
-@media(max-width:600px){.card{--r:0deg !important}.grid{gap:30px}}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+.archived .shot img{filter:grayscale(.6)}
+.ph{width:100%;height:100%;display:grid;place-items:center;text-align:center;font:400 44px/1 VT323,monospace;color:#fff;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0 2px,transparent 2px 4px),var(--c)}
+.ph small{display:block;font-size:18px;margin-top:6px;opacity:.9}
+.stamp{position:absolute;top:8px;right:8px;padding:2px 8px;font:900 12px/1.4 "Arial Black",sans-serif;transform:rotate(4deg);border:2px solid #000}
+.s-deployed{background:var(--lime);color:#000}.s-in-progress{background:#ffd400;color:#000}.s-archived{background:#d0d0d0;color:#333}
+.win h3{margin:10px 0 2px;font:700 22px/1.15 "Times New Roman",serif;color:var(--navy);text-wrap:balance}
+.tag{margin:0 0 6px;font:italic 17px/1.35 "Times New Roman",serif;color:#222}
+.about{margin:0 0 10px;font:16px/1.45 "Times New Roman",serif}
+fieldset{margin:0 0 10px;padding:4px 8px 8px;border:2px groove #fff}
+legend{padding:0 4px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+th,td{padding:3px 5px;border:1px solid var(--lo);text-align:left;vertical-align:top}
+th{background:#dcdcdc;font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;background:#ffffe1}
+.basis{display:block;font-size:11px;color:#555}
+.meta{margin:0 0 10px;font-size:13px}
+.sticky{margin:0 0 10px;padding:6px 8px;background:#ffffa8;border:1px solid #c8c060;font:700 15px/1.3 var(--comic);color:#333;transform:rotate(-.7deg);box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:44px;padding:0 14px;background:var(--silver);color:#000;text-decoration:none;font:700 14px var(--ui);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--lo)}
+.btn:first-child{outline:1px solid #000;outline-offset:-5px}
+.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px 0 var(--lo)}
+.btn:focus-visible{outline:2px dotted #000;outline-offset:-6px}
+.nolink{margin:0;font-size:13px;font-style:italic;color:#333}
+.status{display:flex;gap:3px;margin-top:3px;font-size:12px}
+.status span{flex:1;padding:1px 5px;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{margin-top:40px;text-align:center;font:14px/1.6 var(--ui);color:#ccc}
+footer .badge{display:inline-block;margin:6px 4px;padding:3px 8px;background:var(--silver);color:#000;font:700 11px/1.3 var(--ui);border:2px outset var(--silver)}
+footer .badge b{color:var(--navy)}
+.err{background:var(--silver);color:#000;padding:12px;border:2px outset var(--silver);font:14px var(--ui)}
+@media(max-width:600px){body{font-size:16px}.shelf-h h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.marquee span{animation:none;padding-left:10px}.new{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="page">
   <header>
-    <h1 class="tape">The Workshop</h1>
-    <p class="sub">Games and tools I build because I want to play with them. Some are done, some are half-built on the bench, and a few are hanging up for good.</p>
-    <ul class="stats" id="stats"></ul>
+    <h1 class="wordart">The Workshop</h1>
+    <p class="welcome">Welcome to my corner of the web! These are the games and tools I build because I <em>want to play with them</em>. Some are done, some are under construction, and a few are up in the attic.</p>
+    <div class="marquee" aria-hidden="true"><span>★ Welcome to The Workshop ★ Built with AI coding partners ★ Every window is a real project ★ Best viewed with your eyes open ★ Thanks for stopping by! ★</span></div>
+    <div class="counters" id="counters"></div>
+    <p class="tools-line" id="tools-line"></p>
+    <nav class="ring" aria-label="Jump to a shelf"><a href="#deployed">[ Deployed ]</a><a href="#in-progress">[ Under Construction ]</a><a href="#archived">[ The Attic ]</a></nav>
   </header>
+  <hr class="rainbow">
   <main id="shelves"></main>
-  <footer><span class="tape">Every project here was built with an AI coding partner. Cards are generated from <code>projects.json</code>.</span></footer>
+  <hr class="rainbow">
+  <footer>
+    <div><span class="badge">Best viewed at <b>800×600</b></span><span class="badge">Made with <b>Notepad</b>*</span><span class="badge">100% <b>handmade</b> HTML</span></div>
+    <p>* Not really Notepad. Every window on this page is generated from <code>projects.json</code>.</p>
+  </footer>
 </div>
 <script>
 {
 const SHELVES=[
-  {key:'deployed',label:'Deployed',blurb:'Out in the world. Go play.',badge:'LIVE'},
-  {key:'in-progress',label:'In Progress',blurb:'On the workbench right now.',badge:'WIP'},
-  {key:'archived',label:'Archived',blurb:'Hung up for good, but they taught me stuff.',badge:'SHELVED'}
+  {key:'deployed',label:'Deployed',blurb:'Out in the world. Go play!',stamp:'LIVE!'},
+  {key:'in-progress',label:'In Progress',blurb:'Pardon the dust.',stamp:'WIP',construction:true},
+  {key:'archived',label:'The Attic',blurb:'Retired projects. They taught me stuff.',stamp:'RETIRED'}
 ];
-const COLORS={red:['#d64545','#a12e2e'],orange:['#e07a1f','#a8530c'],yellow:['#d9a400','#8a6500'],green:['#2f9e5a','#1f6e3e'],teal:['#1a9a9a','#106b6b'],blue:['#2f6fd6','#1f4fa0'],purple:['#7a4fd1','#55339c'],pink:['#d64f97','#9c2f6a']};
+const COLORS={red:'#c0392b',orange:'#d35400',yellow:'#b7950b',green:'#1e8449',teal:'#138d75',blue:'#1f4fbf',purple:'#7d3cb5',pink:'#c2185b'};
+const EXT={game:'exe',tool:'exe',app:'htm',plugin:'dll',experiment:'bat',art:'bmp'};
+const BASIS={reported:'reported by the tool',tracked:'session times',commits:'from commits',estimate:'rough estimate'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?u:'#';
-const fmtHours=(h,b)=>{if(h==null)return 'not tracked';const n=h<1?'under 1 hr':`~${h%1===0?h:h.toFixed(1)} hrs`;return n+(b==='commits'?' (from commits)':b==='estimate'?' (estimate)':'')};
+const hrs=h=>h==null?'—':h<1?`${Math.round(h*60)} min`:`${Math.round(h*10)/10} hrs`;
+const tok=t=>t==null?'—':t>=1e6?`${(t/1e6).toFixed(t>=1e7?0:1)}M`:t>=1e3?`${Math.round(t/1e3)}K`:String(t);
 const fmtMonth=m=>{const [y,mo]=String(m||'').split('-');const d=new Date(+y,+mo-1,1);return isNaN(d)?esc(m):d.toLocaleString('en-US',{month:'short',year:'numeric'})};
-const tilt=i=>[-1.2,.9,-.5,1.3,-.9,.6][i%6]+'deg';
+const sum=(rows,k)=>rows.some(r=>r[k]!=null)?rows.reduce((a,r)=>a+(Number(r[k])||0),0):null;
+const thisMonth=new Date().toISOString().slice(0,7);
+const odo=(n,w)=>`<span class="odo">${String(Math.max(0,Math.round(n))).padStart(w,'0').split('').map(d=>`<b>${d}</b>`).join('')}</span>`;
 
-function card(p,i){
-  const [c,c2]=COLORS[p.color]||COLORS.blue;
+function win(p){
+  const c=COLORS[p.color]||COLORS.blue,sh=SHELVES.find(s=>s.key===p.status)||SHELVES[0];
+  const ef=Array.isArray(p.effort)?p.effort:[];
   const initials=esc(p.title.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase());
-  const sh=SHELVES.find(s=>s.key===p.status);
-  const img=p.image?`<img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="800" height="500">`:`<div class="ph" aria-hidden="true">${initials}</div>`;
-  const links=(p.links||[]).map(l=>`<a href="${esc(safeUrl(l.url))}">${esc(l.label)}</a>`).join('');
-  return `<article class="card" style="--c:${c};--c2:${c2};--r:${tilt(i)}">
-    <div class="shot">${img}<span class="badge b-${esc(p.status)}">${sh?sh.badge:''}</span></div>
-    <h3>${esc(p.title)}</h3>
-    <p class="tagline">${esc(p.tagline)}</p>
-    <p class="about">${esc(p.about)}</p>
-    <dl>
-      <dt>For</dt><dd>${esc(p.use_case)}</dd>
-      <dt>Built with</dt><dd><div class="chips">${(p.ai_tools||[]).map(t=>`<span class="chip ai">${esc(t)}</span>`).join('')}${(p.stack||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></dd>
-      <dt>Time</dt><dd>${esc(fmtHours(p.hours,p.hours_basis))}</dd>
-      <dt>Type</dt><dd>${esc(p.kind)} · ${fmtMonth(p.started)}${p.updated&&p.updated!==p.started?' – '+fmtMonth(p.updated):''}</dd>
-    </dl>
-    ${p.note?`<p class="note">${esc(p.note)}</p>`:''}
-    ${links?`<div class="links">${links}</div>`:'<p class="nolink">No public link yet.</p>'}
+  const shot=p.image?`<img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="800" height="500">`
+    :`<div class="ph" aria-hidden="true"><div>${initials}<small>no screenshot yet</small></div></div>`;
+  const rows=ef.map(e=>`<tr><td>${esc(e.tool)}<span class="basis">${esc(BASIS[e.basis]||e.basis)}</span></td><td>${esc(e.did)}</td><td class="n">${esc(hrs(e.hours))}</td><td class="n">${esc(tok(e.tokens))}</td></tr>`).join('');
+  const foot=ef.length>1?`<tfoot><tr><td colspan="2">Total</td><td class="n">${esc(hrs(sum(ef,'hours')))}</td><td class="n">${esc(tok(sum(ef,'tokens')))}</td></tr></tfoot>`:'';
+  const links=(p.links||[]).map(l=>`<a class="btn" href="${esc(safeUrl(l.url))}">${esc(l.label)}</a>`).join('');
+  const isNew=p.status!=='archived'&&p.updated===thisMonth;
+  return `<article class="win" style="--c:${c}">
+    <div class="tb"><span class="ico" aria-hidden="true">${esc(p.title[0])}</span><span class="tt">${esc(p.id)}.${EXT[p.kind]||'exe'}</span><span class="tbb" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+    <div class="wb">
+      <div class="shot sunken">${shot}<span class="stamp s-${esc(p.status)}">${sh.stamp}</span></div>
+      <h3>${esc(p.title)}${isNew?'<span class="new">NEW!</span>':''}</h3>
+      <p class="tag">${esc(p.tagline)}</p>
+      <p class="about">${esc(p.about)}</p>
+      <fieldset><legend>What it's for</legend>${esc(p.use_case)}</fieldset>
+      <fieldset><legend>Who built it</legend><table><thead><tr><th>AI tool</th><th>Did</th><th class="n">Time</th><th class="n">Tokens</th></tr></thead><tbody>${rows}</tbody>${foot}</table></fieldset>
+      <p class="meta"><b>Built in:</b> ${(p.stack||[]).map(esc).join(', ')}</p>
+      ${p.note?`<p class="sticky">${esc(p.note)}</p>`:''}
+      ${links?`<div class="btns">${links}</div>`:'<p class="nolink">No public link yet.</p>'}
+    </div>
+    <div class="status"><span>${esc(p.kind)}</span><span>${fmtMonth(p.started)}${p.updated&&p.updated!==p.started?' – '+fmtMonth(p.updated):''}</span></div>
   </article>`}
 
 function render(list){
   const byUpd=(a,b)=>String(b.updated).localeCompare(String(a.updated))||a.title.localeCompare(b.title);
-  const hrs=list.reduce((a,p)=>a+(Number(p.hours)||0),0);
-  const tools=[...new Set(list.flatMap(p=>p.ai_tools||[]))];
-  const n=k=>list.filter(p=>p.status===k).length;
-  document.getElementById('stats').innerHTML=[
-    `<li><b>${list.length}</b> projects</li>`,
-    `<li><b>${n('deployed')}</b> live · <b>${n('in-progress')}</b> WIP · <b>${n('archived')}</b> shelved</li>`,
-    `<li><b>~${Math.round(hrs)}</b> hrs logged</li>`,
-    `<li><b>${tools.length}</b> AI tools: ${esc(tools.join(', '))}</li>`].join('');
+  const all=list.flatMap(p=>Array.isArray(p.effort)?p.effort:[]);
+  const H=sum(all,'hours')||0,T=sum(all,'tokens')||0;
+  const tools=[...new Set(all.map(e=>e.tool))];
+  document.getElementById('counters').innerHTML=
+    `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br>${odo(H,4)}</div><div class="ctr">Tokens burned (millions)<br>${odo(T/1e6,4)}</div>`;
+  document.getElementById('tools-line').textContent=`AI coding partners so far: ${tools.join(' · ')}`;
   document.getElementById('shelves').innerHTML=SHELVES.map(s=>{
     const items=list.filter(p=>p.status===s.key).sort(byUpd);
     return `<section class="${s.key}" id="${s.key}" aria-labelledby="h-${s.key}">
-      <div class="shelf-h"><h2 class="tape" id="h-${s.key}">${s.label}</h2><p>${s.blurb}</p></div>
-      ${items.length?`<div class="grid">${items.map(card).join('')}</div>`:'<p class="empty">Nothing here yet.</p>'}
+      <div class="shelf-h"><h2 id="h-${s.key}">${s.label}</h2>${s.construction?'<span class="construction"><span>UNDER CONSTRUCTION</span></span>':''}<p>${s.blurb}</p></div>
+      ${items.length?`<div class="grid">${items.map(win).join('')}</div>`:'<p class="empty">Nothing here yet!</p>'}
     </section>`}).join('');
 }
 
 fetch('projects.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
   .then(d=>render(Array.isArray(d)?d:[]))
-  .catch(()=>{document.getElementById('shelves').innerHTML='<p class="err">Couldn\'t load projects.json. If you opened this file directly from your computer, run a local server instead (for example: python3 -m http.server).</p>'});
+  .catch(()=>{document.getElementById('shelves').innerHTML='<p class="err">Couldn\'t load projects.json. If you opened this file straight from your computer, run a local server instead (for example: python3 -m http.server).</p>'});
 }
 </script>
 </body>

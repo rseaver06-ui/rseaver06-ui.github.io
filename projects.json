@@ -7,19 +7,69 @@
     "tagline": "A retro DOS detective game about catching hackers on the factory floor.",
     "about": "Twelve cases where you dig through logs and clues, name the culprit, pick the fix, then pitch it to the customer. Chapter 2 adds clue budgets, log hunts and a timed boss.",
     "use_case": "Learning industrial cybersecurity in five-minute rounds, on a phone or a laptop.",
-    "ai_tools": ["Claude Opus 5.5"],
-    "stack": ["HTML", "CSS", "JavaScript"],
-    "hours": 2.5,
-    "hours_basis": "estimate",
+    "stack": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "effort": [
+      {
+        "tool": "Claude Opus 5.5",
+        "did": "code",
+        "hours": 2.1,
+        "tokens": 29000000,
+        "basis": "tracked"
+      }
+    ],
     "color": "blue",
     "image": "img/plant-floor-detective.jpg",
     "links": [
-      { "label": "Play", "url": "https://rseaver06-ui.github.io/plant-floor-detective/" },
-      { "label": "Code", "url": "https://github.com/rseaver06-ui/plant-floor-detective" }
+      {
+        "label": "Play",
+        "url": "https://rseaver06-ui.github.io/plant-floor-detective/"
+      },
+      {
+        "label": "Code",
+        "url": "https://github.com/rseaver06-ui/plant-floor-detective"
+      }
     ],
     "started": "2026-11",
     "updated": "2026-11",
     "note": null
+  },
+  {
+    "id": "workshop",
+    "title": "The Workshop",
+    "status": "deployed",
+    "kind": "app",
+    "tagline": "This very page: a late-90s homepage for everything I build.",
+    "about": "Every card is generated from one JSON file, so different AI tools can add projects without wrecking the design. Each tool logs its own hours and tokens.",
+    "use_case": "Keeping track of what I've built, what's on the bench, and what got retired.",
+    "stack": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "effort": [
+      {
+        "tool": "Claude Opus 5.5",
+        "did": "code",
+        "hours": 0.7,
+        "tokens": 6300000,
+        "basis": "tracked"
+      }
+    ],
+    "color": "teal",
+    "image": null,
+    "links": [
+      {
+        "label": "Code",
+        "url": "https://github.com/rseaver06-ui/rseaver06-ui.github.io"
+      }
+    ],
+    "started": "2026-11",
+    "updated": "2026-11",
+    "note": "Yes, it's on its own shelf."
   },
   {
     "id": "arch-breaker-2",
@@ -29,15 +79,37 @@
     "tagline": "A brick breaker that wears your Omarchy desktop theme.",
     "about": "Daily, endless and vs-CPU modes, paddle spin, falling power-ups, and live theme switching. Installs from an Omarchy bar plugin and runs fully offline.",
     "use_case": "A quick break game that feels like part of the Omarchy (Arch Linux) desktop.",
-    "ai_tools": ["Claude Fable 5.1", "Claude Opus 5.5"],
-    "stack": ["Python", "pygame"],
-    "hours": 2.6,
-    "hours_basis": "commits",
+    "stack": [
+      "Python",
+      "pygame"
+    ],
+    "effort": [
+      {
+        "tool": "Claude Fable 5.1",
+        "did": "code",
+        "hours": 1.5,
+        "tokens": null,
+        "basis": "commits"
+      },
+      {
+        "tool": "Claude Opus 5.5",
+        "did": "code",
+        "hours": 0.6,
+        "tokens": null,
+        "basis": "commits"
+      }
+    ],
     "color": "purple",
     "image": "img/arch-breaker-2.jpg",
     "links": [
-      { "label": "Code", "url": "https://github.com/rseaver06-ui/arch-breaker-2" },
-      { "label": "Install", "url": "https://github.com/rseaver06-ui/arch-breaker-2-plugin" }
+      {
+        "label": "Code",
+        "url": "https://github.com/rseaver06-ui/arch-breaker-2"
+      },
+      {
+        "label": "Install",
+        "url": "https://github.com/rseaver06-ui/arch-breaker-2-plugin"
+      }
     ],
     "started": "2026-11",
     "updated": "2026-11",
@@ -51,10 +123,20 @@
     "tagline": "Free classroom web apps that just work.",
     "about": "A growing shelf of K–5 math and reading games, like Fraction Pizza Shop, Make a Ten and Spelling Rocket. Runs on Smartboards, Chromebooks and iPads, plus a 90s-style TV arcade mode.",
     "use_case": "Teachers open a link and the whole class plays. Nothing to install.",
-    "ai_tools": ["Claude"],
-    "stack": ["HTML", "JavaScript", "Python"],
-    "hours": 13,
-    "hours_basis": "commits",
+    "stack": [
+      "HTML",
+      "JavaScript",
+      "Python"
+    ],
+    "effort": [
+      {
+        "tool": "Claude",
+        "did": "code",
+        "hours": 13.1,
+        "tokens": null,
+        "basis": "commits"
+      }
+    ],
     "color": "yellow",
     "image": "img/classroom-code.jpg",
     "links": [],
@@ -70,16 +152,24 @@
     "tagline": "A deck-building card game where dinosaurs do the fighting.",
     "about": "Early days. The card art pipeline is up and running, starting with the Scarred Tyrant: a T. rex roaring in front of a volcano. The game itself will be a web app.",
     "use_case": "A dino card battler to play right in the browser.",
-    "ai_tools": ["Grok"],
-    "stack": ["Web app (planned)"],
-    "hours": 0.5,
-    "hours_basis": "commits",
+    "stack": [
+      "Web app (planned)"
+    ],
+    "effort": [
+      {
+        "tool": "Grok",
+        "did": "art",
+        "hours": 0.5,
+        "tokens": null,
+        "basis": "commits"
+      }
+    ],
     "color": "orange",
     "image": "img/primordial.jpg",
     "links": [],
     "started": "2026-11",
     "updated": "2026-11",
-    "note": "Card art by Grok so far."
+    "note": "Card art by Grok so far. Coding tool TBD."
   },
   {
     "id": "arch-breaker",
@@ -89,11 +179,20 @@
     "tagline": "The original Omarchy brick breaker. It started life as Grid Breaker.",
     "about": "Procedural levels, gamepad support, built-in music and the active Omarchy theme. Made it to version 0.7.3 before the rebuild.",
     "use_case": "An offline brick breaker for the Omarchy desktop.",
-    "ai_tools": ["Claude Opus 5.5"],
-    "stack": ["Python", "pygame"],
-    "hours": 4.6,
-    "hours_basis": "commits",
-    "color": "teal",
+    "stack": [
+      "Python",
+      "pygame"
+    ],
+    "effort": [
+      {
+        "tool": "Claude Opus 5.5",
+        "did": "code",
+        "hours": 4.6,
+        "tokens": null,
+        "basis": "commits"
+      }
+    ],
+    "color": "green",
     "image": null,
     "links": [],
     "started": "2026-11",
