@@ -58,7 +58,13 @@ section{margin-top:34px}
 .tb .ico{width:16px;height:16px;flex:none;display:grid;place-items:center;background:var(--c);border:1px solid #fff;font:900 10px/1 Arial,sans-serif;color:#fff}
 .tb .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbb{display:flex;gap:2px;flex:none}
-.tbb i{width:18px;height:16px;display:grid;place-items:center;background:var(--silver);color:#000;font:700 11px/1 Arial,sans-serif;font-style:normal;border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi)}
+.tbb i,.tbb button{width:18px;height:16px;display:grid;place-items:center;background:var(--silver);color:#000;font:700 11px/1 Arial,sans-serif;font-style:normal;border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi)}
+.tbb button{padding:0;cursor:pointer}
+.tbb button:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}
+.tbb button:focus-visible{outline:1px dotted #000;outline-offset:1px}
+.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .18s ease}
+.win.is-min .fold{grid-template-rows:0fr}
+.fold-in{overflow:hidden;min-height:0}
 .wb{padding:10px}
 .sunken{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px 0 var(--dk)}
 .shot{aspect-ratio:16/10;position:relative;background:var(--c);overflow:hidden}
@@ -95,7 +101,7 @@ footer .badge{display:inline-block;margin:6px 4px;padding:3px 8px;background:var
 footer .badge b{color:var(--navy)}
 .err{background:var(--silver);color:#000;padding:12px;border:2px outset var(--silver);font:14px var(--ui)}
 @media(max-width:600px){body{font-size:16px}.shelf-h h2{font-size:26px}}
-@media(prefers-reduced-motion:reduce){.marquee span{animation:none;padding-left:10px}.new{animation:none}}
+@media(prefers-reduced-motion:reduce){.marquee span{animation:none;padding-left:10px}.new{animation:none}.fold{transition:none}}
 </style>
 </head>
 <body>
@@ -134,6 +140,35 @@ const fmtMonth=m=>{const [y,mo]=String(m||'').split('-');const d=new Date(+y,+mo
 const sum=(rows,k)=>rows.some(r=>r[k]!=null)?rows.reduce((a,r)=>a+(Number(r[k])||0),0):null;
 const thisMonth=new Date().toISOString().slice(0,7);
 const odo=(n,w)=>`<span class="odo">${String(Math.max(0,Math.round(n))).padStart(w,'0').split('').map(d=>`<b>${d}</b>`).join('')}</span>`;
+const MIN_KEY='workshop-minimized';
+function readMin(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(MIN_KEY)||'[]');
+    return new Set(Array.isArray(raw)?raw.filter(id=>typeof id==='string'):[]);
+  }catch(e){return new Set()}
+}
+function writeMin(set){
+  try{localStorage.setItem(MIN_KEY,JSON.stringify([...set]))}catch(e){}
+}
+document.getElementById('shelves').addEventListener('click',e=>{
+  const btn=e.target.closest('button.minbtn');
+  if(!btn)return;
+  const card=btn.closest('.win');
+  if(!card)return;
+  const id=card.dataset.id;
+  const set=readMin();
+  const collapsed=!card.classList.contains('is-min');
+  card.classList.toggle('is-min',collapsed);
+  btn.setAttribute('aria-expanded',collapsed?'false':'true');
+  btn.setAttribute('aria-label',(collapsed?'Restore ':'Minimize ')+(card.dataset.title||'window'));
+  const fold=card.querySelector('.fold');
+  if(fold){
+    if(collapsed){fold.setAttribute('inert','');fold.setAttribute('aria-hidden','true')}
+    else{fold.removeAttribute('inert');fold.removeAttribute('aria-hidden')}
+  }
+  if(collapsed)set.add(id);else set.delete(id);
+  writeMin(set);
+});
 
 function win(p){
   const c=COLORS[p.color]||COLORS.blue,sh=SHELVES.find(s=>s.key===p.status)||SHELVES[0];
@@ -145,8 +180,11 @@ function win(p){
   const foot=ef.length>1?`<tfoot><tr><td colspan="2">Total</td><td class="n">${esc(hrs(sum(ef,'hours')))}</td><td class="n">${esc(tok(sum(ef,'tokens')))}</td></tr></tfoot>`:'';
   const links=(p.links||[]).map(l=>`<a class="btn" href="${esc(safeUrl(l.url))}">${esc(l.label)}</a>`).join('');
   const isNew=p.status!=='archived'&&p.updated===thisMonth;
-  return `<article class="win" style="--c:${c}">
-    <div class="tb"><span class="ico" aria-hidden="true">${esc(p.title[0])}</span><span class="tt">${esc(p.id)}.${EXT[p.kind]||'exe'}</span><span class="tbb" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+  const min=readMin().has(p.id);
+  const foldId='fold-'+p.id;
+  return `<article class="win${min?' is-min':''}" data-id="${esc(p.id)}" data-title="${esc(p.title)}" style="--c:${c}">
+    <div class="tb"><span class="ico" aria-hidden="true">${esc(p.title[0])}</span><span class="tt">${esc(p.id)}.${EXT[p.kind]||'exe'}</span><span class="tbb"><button type="button" class="minbtn" aria-expanded="${min?'false':'true'}" aria-controls="${esc(foldId)}" aria-label="${min?'Restore':'Minimize'} ${esc(p.title)}">_</button><i aria-hidden="true">□</i><i aria-hidden="true">×</i></span></div>
+    <div class="fold" id="${esc(foldId)}"${min?' inert aria-hidden="true"':''}><div class="fold-in">
     <div class="wb">
       <div class="shot sunken">${shot}<span class="stamp s-${esc(p.status)}">${sh.stamp}</span></div>
       <h3>${esc(p.title)}${isNew?'<span class="new">NEW!</span>':''}</h3>
@@ -159,6 +197,7 @@ function win(p){
       ${links?`<div class="btns">${links}</div>`:'<p class="nolink">No public link yet.</p>'}
     </div>
     <div class="status"><span>${esc(p.kind)}</span><span>${fmtMonth(p.started)}${p.updated&&p.updated!==p.started?' – '+fmtMonth(p.updated):''}</span></div>
+    </div></div>
   </article>`}
 
 function render(list){
