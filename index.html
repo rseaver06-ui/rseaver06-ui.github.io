@@ -185,7 +185,7 @@ function bootTicker(){
   const tokEl=document.getElementById('tokens-odo');
   if(!hourEl&&!tokEl) return;
   const hourWidth=+(hourEl&&hourEl.dataset.width)||4;
-  const hourTo=hourEl?(+hourEl.dataset.to||0)*10:0;
+  const hourTo=hourEl?Math.max(0,Math.round((+hourEl.dataset.to||0)*10)):0;
   const tokRaw=tokEl?(+tokEl.dataset.to||0):0;
   const tokTo=tokEl?tokTenths(tokRaw):0;
   const finish=()=>{
@@ -297,13 +297,13 @@ function render(list){
   const all=list.flatMap(p=>Array.isArray(p.effort)?p.effort:[]);
   const H=sum(all,'hours')||0,T=sum(all,'tokens')||0;
   const tools=[...new Set(all.map(e=>e.tool))];
-  const hourTarget=Math.max(0,Math.round(H));
-  const hourToTenths=hourTarget*10;
+  const hourToTenths=Math.max(0,Math.round(H*10));
+  const hourTarget=(hourToTenths/10).toFixed(1);
   const tokToTenths=tokTenths(T);
   const reduced=motion.matches;
   const hourStart=reduced?hourToTenths:Math.max(0,hourToTenths-COUNT_UP_STEPS);
   const tokStart=reduced?tokToTenths:Math.max(0,tokToTenths-COUNT_UP_STEPS);
-  const hourWidth=Math.max(4,String(hourTarget).length);
+  const hourWidth=Math.max(4,String(Math.floor(hourToTenths/10)).length);
   document.getElementById('counters').innerHTML=
     `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br><span class="odo" id="hours-odo" data-to="${hourTarget}" data-width="${hourWidth}" aria-label="${hourTarget} hours">${hourBoxes(hourStart,hourWidth)}</span></div><div class="ctr">Tokens burned<br><span class="odo" id="tokens-odo" data-to="${T}" aria-label="${esc(tok(T))}"><b>${esc(formatTokTenths(tokStart,T))}</b></span></div>`;
   document.getElementById('tools-line').textContent=`AI coding partners so far: ${tools.join(' · ')}`;
