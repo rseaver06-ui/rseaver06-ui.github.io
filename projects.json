@@ -228,5 +228,35 @@
     "started": "2026-10",
     "updated": "2026-11",
     "note": "Webamp and Butterchurn do the skins and Milkdrop."
+  },
+  {
+    "id": "kid-safe-tv-launcher",
+    "title": "Kid-Safe TV Launcher",
+    "status": "deployed",
+    "kind": "app",
+    "tagline": "An Android TV home screen for long kids' videos, plus a game arcade.",
+    "about": "Replaces the stock TV launcher with a shelf of long-form kids' videos and skips the short clips. A standalone arcade app holds the games.",
+    "use_case": "When the TV should open on long videos and a small pile of games.",
+    "stack": [
+      "Android",
+      "HTML",
+      "JavaScript",
+      "Node"
+    ],
+    "effort": [
+      {
+        "tool": "Grok",
+        "did": "code",
+        "hours": 8.0,
+        "tokens": null,
+        "basis": "estimate"
+      }
+    ],
+    "color": "pink",
+    "image": null,
+    "links": [],
+    "started": "2026-10",
+    "updated": "2026-11",
+    "note": null
   }
 ]
