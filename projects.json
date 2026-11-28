@@ -97,6 +97,13 @@
         "hours": 0.6,
         "tokens": null,
         "basis": "commits"
+      },
+      {
+        "tool": "Grok",
+        "did": "testing",
+        "hours": 0.5,
+        "tokens": null,
+        "basis": "estimate"
       }
     ],
     "color": "purple",
@@ -135,6 +142,13 @@
         "hours": 13.1,
         "tokens": null,
         "basis": "commits"
+      },
+      {
+        "tool": "Grok",
+        "did": "testing",
+        "hours": 0.5,
+        "tokens": null,
+        "basis": "estimate"
       }
     ],
     "color": "yellow",
@@ -190,6 +204,13 @@
         "hours": 4.6,
         "tokens": null,
         "basis": "commits"
+      },
+      {
+        "tool": "Grok",
+        "did": "testing",
+        "hours": 1.5,
+        "tokens": null,
+        "basis": "estimate"
       }
     ],
     "color": "green",
@@ -198,5 +219,65 @@
     "started": "2026-11",
     "updated": "2026-11",
     "note": "Retired in favor of Arch Breaker 2."
+  },
+  {
+    "id": "winamp-mini",
+    "title": "Winamp Mini Player",
+    "status": "deployed",
+    "kind": "tool",
+    "tagline": "A tiny Winamp in the corner of an Omarchy desktop, with a visualizer picker.",
+    "about": "A Webamp and Butterchurn player for an Omarchy (Arch/Hyprland) desktop. The visualizer picker recreates the classic spectrum and oscilloscope, offers a top-10 Milkdrop preset list, and has sliders for smoothing, sensitivity and falloff.",
+    "use_case": "Playing music on an Omarchy desktop with a little visualizer in the corner.",
+    "stack": [
+      "Electron",
+      "JavaScript",
+      "Webamp",
+      "Butterchurn"
+    ],
+    "effort": [
+      {
+        "tool": "Grok",
+        "did": "code",
+        "hours": 5.0,
+        "tokens": null,
+        "basis": "estimate"
+      }
+    ],
+    "color": "green",
+    "image": null,
+    "links": [],
+    "started": "2026-10",
+    "updated": "2026-11",
+    "note": "Webamp and Butterchurn do the skins and Milkdrop."
+  },
+  {
+    "id": "kid-safe-tv-launcher",
+    "title": "Kid-Safe TV Launcher",
+    "status": "deployed",
+    "kind": "app",
+    "tagline": "An Android TV home screen for long kids' videos, plus a game arcade.",
+    "about": "Replaces the stock TV launcher with a shelf of long-form kids' videos and skips the short clips. A standalone arcade app holds the games.",
+    "use_case": "When the TV should open on long videos and a small pile of games.",
+    "stack": [
+      "Android",
+      "HTML",
+      "JavaScript",
+      "Node"
+    ],
+    "effort": [
+      {
+        "tool": "Grok",
+        "did": "code",
+        "hours": 8.0,
+        "tokens": null,
+        "basis": "estimate"
+      }
+    ],
+    "color": "pink",
+    "image": null,
+    "links": [],
+    "started": "2026-10",
+    "updated": "2026-11",
+    "note": null
   }
 ]
