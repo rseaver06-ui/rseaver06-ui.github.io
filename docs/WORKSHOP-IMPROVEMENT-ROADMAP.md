@@ -25,7 +25,7 @@ The site is a living record of projects and experiments, not a résumé. Keep co
 5. For entries with no public visitor action, display an honest note such as “No public demo yet” rather than a dead or misleading button.
 6. Keep `Code` links limited to public repositories. Never expose private repository URLs.
 
-**Initial audit leads (verify before editing):** `classroom-code` is marked deployed but has no links and says it is moving hosts; `winamp-mini`, `kid-safe-tv-launcher`, and `deck-arcade` are also marked deployed with no links. These may be valid desktop/device projects, but their visitor-facing status and available install/demo instructions need clarification. Do not invent destinations.
+**Initial audit leads (verify before editing):** `classroom-code` is marked deployed but has no links and says it is moving hosts; `winamp-mini`, `kid-safe-tv-launcher`, and `deck-arcade` are also marked deployed with no links. Cards with no visitor link now show a “No public demo yet” note. These may still be valid desktop/device projects, but their visitor-facing status and available install/demo instructions need clarification. Do not invent destinations.
 
 ### P1 — Stronger project previews
 
@@ -51,7 +51,7 @@ Keep current fields concise. `updated` means the project changed; it must not be
 ### P2 — Honest, useful effort statistics
 
 1. Preserve the odometer / retro-counter presentation.
-2. Ensure animated digits are only a visual transition to the stored total; they must not imply that the underlying hours or token totals are changing.
+2. Ensure animated digits are only a visual transition to the stored total; they must not imply that the underlying hours or token totals are changing. The owner chose a short count-up from just below the real total that ends on the stored value; keep this animation, and do not remove it.
 3. Confirm that totals are calculated from the underlying `effort` records and that null values remain visibly unknown rather than being fabricated.
 4. Label the basis clearly enough that visitors can distinguish tool-reported usage, tracked session time, commit-derived estimates, and owner estimates.
 5. Do not invent token usage. Follow the exact effort-recording rules in `AGENTS.md`.
