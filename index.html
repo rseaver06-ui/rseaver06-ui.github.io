@@ -135,7 +135,72 @@ const BASIS={reported:'reported by the tool',tracked:'session times',commits:'fr
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?u:'#';
 const hrs=h=>h==null?'—':h<1?`${Math.round(h*60)} min`:`${Math.round(h*10)/10} hrs`;
-const tok=t=>t==null?'—':t>=1e6?`${(t/1e6).toFixed(t>=1e7?0:1)}M`:t>=1e3?`${Math.round(t/1e3)}K`:String(t);
+const tok=t=>{
+  if(t==null) return '—';
+  const n=Number(t);
+  if(n<1000) return String(Math.round(n));
+  return Math.round(n/1000).toLocaleString('en-US')+'K';
+};
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const easeOut=t=>1-Math.pow(1-t,3);
+function digits(n,w){return String(Math.max(0,Math.round(n))).padStart(w,'0').split('').map(d=>`<b>${d}</b>`).join('')}
+function animate(to,paint,done){
+  const t0=performance.now();
+  function frame(now){
+    const p=Math.min(1,(now-t0)/1200);
+    paint(to*easeOut(p));
+    if(p<1) requestAnimationFrame(frame);
+    else done();
+  }
+  requestAnimationFrame(frame);
+}
+function runTick(el){
+  const kind=el.dataset.tick,to=+el.dataset.to||0,box=el.querySelector('b');
+  const write=text=>{ (box&&kind!=='odo'?box:el).textContent=text; };
+  if(kind==='odo'){
+    const w=+el.dataset.pad||4;
+    const paint=v=>{
+      const s=String(Math.max(0,Math.round(v))).padStart(w,'0');
+      const bs=el.querySelectorAll('b');
+      for(let i=0;i<bs.length;i++) bs[i].textContent=s[i]||'0';
+    };
+    animate(to,paint,()=>paint(to));
+    return;
+  }
+  if(kind==='h'){
+    animate(to,v=>{ el.textContent=hrs(v); },()=>{ el.textContent=hrs(to); });
+    return;
+  }
+  if(to<1000) animate(to,v=>write(String(Math.round(v))),()=>write(tok(to)));
+  else animate(Math.round(to/1000),v=>write(Math.round(v).toLocaleString('en-US')+'K'),()=>write(tok(to)));
+}
+function bootTicks(){
+  const nodes=[...document.querySelectorAll('.tick')];
+  if(reduceMotion){
+    nodes.forEach(el=>{
+      const to=+el.dataset.to||0;
+      if(el.dataset.tick==='odo'){
+        const w=+el.dataset.pad||4,s=String(Math.max(0,Math.round(to))).padStart(w,'0'),bs=el.querySelectorAll('b');
+        for(let i=0;i<bs.length;i++) bs[i].textContent=s[i]||'0';
+      }else if(el.dataset.tick==='h') el.textContent=hrs(to);
+      else (el.querySelector('b')||el).textContent=tok(to);
+    });
+    return;
+  }
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(!en.isIntersecting) return;
+      io.unobserve(en.target);
+      runTick(en.target);
+    });
+  },{threshold:0});
+  nodes.forEach(n=>io.observe(n));
+}
+function stat(kind,v){
+  if(v==null) return '<td class="n">—</td>';
+  const start=kind==='h'?hrs(0):(Number(v)<1000?'0':'0K');
+  return `<td class="n tick" data-tick="${kind}" data-to="${v}">${esc(start)}</td>`;
+}
 const fmtMonth=m=>{const [y,mo]=String(m||'').split('-');const d=new Date(+y,+mo-1,1);return isNaN(d)?esc(m):d.toLocaleString('en-US',{month:'short',year:'numeric'})};
 const sum=(rows,k)=>rows.some(r=>r[k]!=null)?rows.reduce((a,r)=>a+(Number(r[k])||0),0):null;
 const thisMonth=new Date().toISOString().slice(0,7);
@@ -176,8 +241,8 @@ function win(p){
   const initials=esc(p.title.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase());
   const shot=p.image?`<img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="800" height="500">`
     :`<div class="ph" aria-hidden="true"><div>${initials}<small>no screenshot yet</small></div></div>`;
-  const rows=ef.map(e=>`<tr><td>${esc(e.tool)}<span class="basis">${esc(BASIS[e.basis]||e.basis)}</span></td><td>${esc(e.did)}</td><td class="n">${esc(hrs(e.hours))}</td><td class="n">${esc(tok(e.tokens))}</td></tr>`).join('');
-  const foot=ef.length>1?`<tfoot><tr><td colspan="2">Total</td><td class="n">${esc(hrs(sum(ef,'hours')))}</td><td class="n">${esc(tok(sum(ef,'tokens')))}</td></tr></tfoot>`:'';
+  const rows=ef.map(e=>`<tr><td>${esc(e.tool)}<span class="basis">${esc(BASIS[e.basis]||e.basis)}</span></td><td>${esc(e.did)}</td>${stat('h',e.hours)}${stat('k',e.tokens)}</tr>`).join('');
+  const foot=ef.length>1?`<tfoot><tr><td colspan="2">Total</td>${stat('h',sum(ef,'hours'))}${stat('k',sum(ef,'tokens'))}</tr></tfoot>`:'';
   const links=(p.links||[]).map(l=>`<a class="btn" href="${esc(safeUrl(l.url))}">${esc(l.label)}</a>`).join('');
   const isNew=p.status!=='archived'&&p.updated===thisMonth;
   const min=readMin().has(p.id);
@@ -205,8 +270,9 @@ function render(list){
   const all=list.flatMap(p=>Array.isArray(p.effort)?p.effort:[]);
   const H=sum(all,'hours')||0,T=sum(all,'tokens')||0;
   const tools=[...new Set(all.map(e=>e.tool))];
+  const hourTarget=Math.max(0,Math.round(H));
   document.getElementById('counters').innerHTML=
-    `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br>${odo(H,4)}</div><div class="ctr">Tokens burned (millions)<br>${odo(T/1e6,4)}</div>`;
+    `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br><span class="odo tick" data-tick="odo" data-pad="4" data-to="${hourTarget}">${digits(0,4)}</span></div><div class="ctr">Tokens burned<br><span class="odo tick" data-tick="k" data-to="${T}"><b>${T<1000?'0':'0K'}</b></span></div>`;
   document.getElementById('tools-line').textContent=`AI coding partners so far: ${tools.join(' · ')}`;
   document.getElementById('shelves').innerHTML=SHELVES.map(s=>{
     const items=list.filter(p=>p.status===s.key).sort(byUpd);
@@ -214,6 +280,7 @@ function render(list){
       <div class="shelf-h"><h2 id="h-${s.key}">${s.label}</h2>${s.construction?'<span class="construction"><span>UNDER CONSTRUCTION</span></span>':''}<p>${s.blurb}</p></div>
       ${items.length?`<div class="grid">${items.map(win).join('')}</div>`:'<p class="empty">Nothing here yet!</p>'}
     </section>`}).join('');
+  bootTicks();
 }
 
 fetch('projects.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
