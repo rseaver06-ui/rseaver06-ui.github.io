@@ -8,6 +8,17 @@ More than one AI coding tool edits it (Claude, Grok and others). Follow these ru
 
 Only change `index.html` (design/layout) when the owner explicitly asks for a design change.
 
+## Shared improvement roadmap
+
+Before making changes to the site itself (especially `index.html`, styling, navigation, accessibility, or project presentation), read **[`docs/WORKSHOP-IMPROVEMENT-ROADMAP.md`](docs/WORKSHOP-IMPROVEMENT-ROADMAP.md)**. It is the shared product direction and prioritized improvement plan for every human and AI agent working in this repository.
+
+Keep these documents' roles distinct:
+- **`AGENTS.md`** (this file): repository rules, project-entry schema, privacy, validation, and agent workflow.
+- **`docs/WORKSHOP-IMPROVEMENT-ROADMAP.md`**: what to improve, why, priorities, implementation phases, and definition of done.
+- **`projects.json`**: the actual project data displayed by the site.
+
+The roadmap does not override this file. If a proposed improvement conflicts with these rules or requires a schema/dependency/design decision reserved for the owner, stop and ask before implementing it. Agents should work in small phases and report verification and unresolved questions.
+
 ## Adding a project, step by step
 1. Gather facts from the project itself (its README, code and git history). Don't invent features.
 2. Fill in `effort` (time and tokens per AI tool). See **Logging time and tokens** below.
