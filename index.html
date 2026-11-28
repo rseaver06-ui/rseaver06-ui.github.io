@@ -37,6 +37,7 @@ body{margin:0;color:#fff;font:17px/1.45 "Times New Roman",Times,serif;overflow-x
 .ctr{text-align:center;font:13px/1.2 var(--ui);color:#ddd}
 .odo{display:inline-flex;gap:2px;margin-top:4px;padding:3px;background:#222;border:2px inset var(--silver)}
 .odo b{display:inline-block;min-width:.9em;padding:0 2px;background:#000;color:var(--lime);font:400 26px/1.1 VT323,monospace;text-align:center}
+.odo .dec{align-self:flex-end;color:var(--lime);font:400 26px/1.1 VT323,monospace;padding:0 1px}
 .tools-line{text-align:center;font:14px/1.5 var(--ui);color:#ccc;margin:6px 0 0}
 hr.rainbow{border:0;height:6px;margin:28px 0;background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet)}
 nav.ring{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:700 16px var(--ui);margin-top:8px}
@@ -134,72 +135,43 @@ const EXT={game:'exe',tool:'exe',app:'htm',plugin:'dll',experiment:'bat',art:'bm
 const BASIS={reported:'reported by the tool',tracked:'session times',commits:'from commits',estimate:'rough estimate'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?u:'#';
-const hrs=h=>h==null?'—':h<1?`${Math.round(h*60)} min`:`${Math.round(h*10)/10} hrs`;
-const tok=t=>{
+const hrsTick=(h,d)=>{
+  if(h==null) return '—';
+  if(h<1) return `${Math.round(h*60)}.${d} min`;
+  return `${(Math.round(h*10)/10).toFixed(1)}${d} hrs`;
+};
+const tokTick=(t,d)=>{
   if(t==null) return '—';
   const n=Number(t);
-  if(n<1000) return String(Math.round(n));
-  return Math.round(n/1000).toLocaleString('en-US')+'K';
+  if(n<1000) return `${Math.round(n)}.${d}`;
+  return Math.round(n/1000).toLocaleString('en-US')+`.${d}K`;
 };
-const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const easeOut=t=>1-Math.pow(1-t,3);
-function digits(n,w){return String(Math.max(0,Math.round(n))).padStart(w,'0').split('').map(d=>`<b>${d}</b>`).join('')}
-function animate(to,paint,done){
-  const t0=performance.now();
-  function frame(now){
-    const p=Math.min(1,(now-t0)/1200);
-    paint(to*easeOut(p));
-    if(p<1) requestAnimationFrame(frame);
-    else done();
-  }
-  requestAnimationFrame(frame);
-}
-function runTick(el){
-  const kind=el.dataset.tick,to=+el.dataset.to||0,box=el.querySelector('b');
-  const write=text=>{ (box&&kind!=='odo'?box:el).textContent=text; };
+const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function paintTick(el,d){
+  const kind=el.dataset.kind,to=+el.dataset.to||0;
   if(kind==='odo'){
-    const w=+el.dataset.pad||4;
-    const paint=v=>{
-      const s=String(Math.max(0,Math.round(v))).padStart(w,'0');
-      const bs=el.querySelectorAll('b');
-      for(let i=0;i<bs.length;i++) bs[i].textContent=s[i]||'0';
-    };
-    animate(to,paint,()=>paint(to));
+    const frac=el.querySelector('.frac');
+    if(frac) frac.textContent=String(d);
     return;
   }
-  if(kind==='h'){
-    animate(to,v=>{ el.textContent=hrs(v); },()=>{ el.textContent=hrs(to); });
-    return;
-  }
-  if(to<1000) animate(to,v=>write(String(Math.round(v))),()=>write(tok(to)));
-  else animate(Math.round(to/1000),v=>write(Math.round(v).toLocaleString('en-US')+'K'),()=>write(tok(to)));
+  const text=kind==='h'?hrsTick(to,d):tokTick(to,d);
+  const box=el.querySelector('b');
+  (box||el).textContent=text;
 }
-function bootTicks(){
-  const nodes=[...document.querySelectorAll('.tick')];
-  if(reduceMotion){
-    nodes.forEach(el=>{
-      const to=+el.dataset.to||0;
-      if(el.dataset.tick==='odo'){
-        const w=+el.dataset.pad||4,s=String(Math.max(0,Math.round(to))).padStart(w,'0'),bs=el.querySelectorAll('b');
-        for(let i=0;i<bs.length;i++) bs[i].textContent=s[i]||'0';
-      }else if(el.dataset.tick==='h') el.textContent=hrs(to);
-      else (el.querySelector('b')||el).textContent=tok(to);
-    });
-    return;
-  }
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(en=>{
-      if(!en.isIntersecting) return;
-      io.unobserve(en.target);
-      runTick(en.target);
-    });
-  },{threshold:0});
-  nodes.forEach(n=>io.observe(n));
+function bootTicker(){
+  document.querySelectorAll('.tick').forEach(el=>paintTick(el,0));
+  if(motion.matches) return;
+  let d=0,timer=setInterval(()=>{
+    if(motion.matches){ clearInterval(timer); document.querySelectorAll('.tick').forEach(el=>paintTick(el,0)); return; }
+    d=(d+1)%10;
+    document.querySelectorAll('.tick').forEach(el=>paintTick(el,d));
+  },1500);
 }
 function stat(kind,v){
   if(v==null) return '<td class="n">—</td>';
-  const start=kind==='h'?hrs(0):(Number(v)<1000?'0':'0K');
-  return `<td class="n tick" data-tick="${kind}" data-to="${v}">${esc(start)}</td>`;
+  const shown=kind==='h'?hrsTick(v,0):tokTick(v,0);
+  const label=kind==='h'?(v<1?`${Math.round(v*60)} min`:`${Math.round(v*10)/10} hrs`):tokTick(v,0).replace(/\.0(?=K|$)/,'');
+  return `<td class="n tick" data-kind="${kind}" data-to="${v}" aria-label="${esc(label)}">${esc(shown)}</td>`;
 }
 const fmtMonth=m=>{const [y,mo]=String(m||'').split('-');const d=new Date(+y,+mo-1,1);return isNaN(d)?esc(m):d.toLocaleString('en-US',{month:'short',year:'numeric'})};
 const sum=(rows,k)=>rows.some(r=>r[k]!=null)?rows.reduce((a,r)=>a+(Number(r[k])||0),0):null;
@@ -271,8 +243,9 @@ function render(list){
   const H=sum(all,'hours')||0,T=sum(all,'tokens')||0;
   const tools=[...new Set(all.map(e=>e.tool))];
   const hourTarget=Math.max(0,Math.round(H));
+  const hourBoxes=String(hourTarget).padStart(4,'0').split('').map(d=>`<b>${d}</b>`).join('');
   document.getElementById('counters').innerHTML=
-    `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br><span class="odo tick" data-tick="odo" data-pad="4" data-to="${hourTarget}">${digits(0,4)}</span></div><div class="ctr">Tokens burned<br><span class="odo tick" data-tick="k" data-to="${T}"><b>${T<1000?'0':'0K'}</b></span></div>`;
+    `<div class="ctr">Projects<br>${odo(list.length,3)}</div><div class="ctr">Hours logged<br><span class="odo tick" data-kind="odo" data-to="${hourTarget}" aria-label="${hourTarget} hours">${hourBoxes}<span class="dec" aria-hidden="true">.</span><b class="frac">0</b></span></div><div class="ctr">Tokens burned<br><span class="odo tick" data-kind="k" data-to="${T}" aria-label="${esc(tokTick(T,0).replace(/\.0K$/,'K'))}"><b>${esc(tokTick(T,0))}</b></span></div>`;
   document.getElementById('tools-line').textContent=`AI coding partners so far: ${tools.join(' · ')}`;
   document.getElementById('shelves').innerHTML=SHELVES.map(s=>{
     const items=list.filter(p=>p.status===s.key).sort(byUpd);
@@ -280,7 +253,7 @@ function render(list){
       <div class="shelf-h"><h2 id="h-${s.key}">${s.label}</h2>${s.construction?'<span class="construction"><span>UNDER CONSTRUCTION</span></span>':''}<p>${s.blurb}</p></div>
       ${items.length?`<div class="grid">${items.map(win).join('')}</div>`:'<p class="empty">Nothing here yet!</p>'}
     </section>`}).join('');
-  bootTicks();
+  bootTicker();
 }
 
 fetch('projects.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
