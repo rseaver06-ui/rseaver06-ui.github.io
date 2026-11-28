@@ -142,6 +142,13 @@
         "hours": 13.1,
         "tokens": null,
         "basis": "commits"
+      },
+      {
+        "tool": "Grok",
+        "did": "testing",
+        "hours": 0.5,
+        "tokens": null,
+        "basis": "estimate"
       }
     ],
     "color": "yellow",
