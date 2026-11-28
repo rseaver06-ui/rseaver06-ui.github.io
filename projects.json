@@ -279,5 +279,34 @@
     "started": "2026-10",
     "updated": "2026-11",
     "note": null
+  },
+  {
+    "id": "deck-arcade",
+    "title": "Deck Arcade",
+    "status": "deployed",
+    "kind": "plugin",
+    "tagline": "Five tiny games on a 6-key Stream Deck, colored by the Omarchy theme.",
+    "about": "OpenDeck plugin for an Omarchy Stream Deck Mini: theme-colored pixel keys, plus Simon, Whack, Reflex, Lights, and Match. A desktop companion mirrors the keys, scores, and settings.",
+    "use_case": "A tiny game break on a Stream Deck Mini sitting on an Omarchy desk.",
+    "stack": [
+      "C++",
+      "Qt Quick",
+      "OpenDeck"
+    ],
+    "effort": [
+      {
+        "tool": "Claude",
+        "did": "code",
+        "hours": 7.0,
+        "tokens": null,
+        "basis": "tracked"
+      }
+    ],
+    "color": "red",
+    "image": "img/deck-arcade.jpg",
+    "links": [],
+    "started": "2026-11",
+    "updated": "2026-11",
+    "note": null
   }
 ]
